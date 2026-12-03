@@ -267,12 +267,29 @@ class AirPodsViewModel(
         }
     }
 
+    private var sharedPrefListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
     override fun onCleared() {
-        listeners.forEach { (id, listener) ->
-            controlRepo.remove(id, listener)
+        if (::controlRepo.isInitialized) {
+            listeners.forEach { (id, listener) ->
+                controlRepo.remove(id, listener)
+            }
         }
-        service.aacpManager.customEqCallback = null
-        appContext.unregisterReceiver(broadcastReceiver)
+        if (::service.isInitialized) {
+            service.aacpManager.customEqCallback = null
+        }
+        if (::sharedPreferences.isInitialized) {
+            sharedPrefListener?.let {
+                sharedPreferences.unregisterOnSharedPreferenceChangeListener(it)
+            }
+            sharedPrefListener = null
+        }
+        if (::appContext.isInitialized && ::broadcastReceiver.isInitialized) {
+            try {
+                appContext.unregisterReceiver(broadcastReceiver)
+            } catch (_: IllegalArgumentException) {
+            }
+        }
     }
 
     private fun loadName() {
@@ -305,6 +322,9 @@ class AirPodsViewModel(
     }
 
     private fun observeSharedPreferences() {
+        sharedPrefListener?.let {
+            sharedPreferences.unregisterOnSharedPreferenceChangeListener(it)
+        }
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
                 "name" -> loadName()
@@ -313,6 +333,7 @@ class AirPodsViewModel(
                 "dynamic_end_of_charge", "foss_upgraded", "premium_expiry_time" -> loadSharedPreferences()
             }
         }
+        sharedPrefListener = listener
         sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
     }
 
@@ -356,6 +377,7 @@ class AirPodsViewModel(
 
         val filter = IntentFilter().apply {
             addAction(AirPodsNotifications.AIRPODS_CONNECTED)
+            addAction(AirPodsNotifications.AIRPODS_L2CAP_CONNECTED)
             addAction(AirPodsNotifications.AIRPODS_DISCONNECTED)
             addAction(AirPodsNotifications.BATTERY_DATA)
             addAction(AirPodsNotifications.EQ_DATA)

@@ -26,6 +26,7 @@ import androidx.annotation.RequiresApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -97,7 +98,9 @@ class GestureDetector(
         while (verticalAvgBuffer.size < 3) verticalAvgBuffer.add(0.0)
     }
 
-fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> Unit) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> Unit) {
         if (isRunning) return
 
         Log.d(TAG, "Starting gesture detection...")
@@ -111,7 +114,7 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
         prevHorizontal = 0.0
         prevVertical = 0.0
 
-        detectionJob = CoroutineScope(Dispatchers.Default).launch {
+        detectionJob = scope.launch {
             while (isRunning) {
                 delay(50)
 
@@ -157,7 +160,7 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
         val significantVertical = abs(verticalDelta) > IMMEDIATE_FEEDBACK_THRESHOLD
 
         if (significantHorizontal && (!significantVertical || abs(horizontalDelta) > abs(verticalDelta))) {
-            CoroutineScope(Dispatchers.Main).launch {
+            scope.launch(Dispatchers.Main) {
                 audio.playDirectional(isVertical = false, value = horizontalDelta)
             }
             significantMotion = true
@@ -165,7 +168,7 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
             Log.d(TAG, "Significant HORIZONTAL movement: $horizontalDelta")
         }
         else if (significantVertical) {
-            CoroutineScope(Dispatchers.Main).launch {
+            scope.launch(Dispatchers.Main) {
                 audio.playDirectional(isVertical = true, value = verticalDelta)
             }
             significantMotion = true

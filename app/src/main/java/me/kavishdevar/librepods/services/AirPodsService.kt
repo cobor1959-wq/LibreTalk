@@ -73,6 +73,8 @@ import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -606,7 +608,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         val leAvailableForAudio =
                             bleManager.getMostRecentStatus()?.isLeftInEar == true || bleManager.getMostRecentStatus()?.isRightInEar == true
 //                        if ((CrossDevice.isAvailable && !isConnectedLocally && earDetectionNotification.status.contains(0x00)) || leAvailableForAudio) CoroutineScope(Dispatchers.IO).launch {
-                        if (leAvailableForAudio) runBlocking {
+                        if (leAvailableForAudio) serviceScope.launch {
                             takeOver("call")
                         }
                         if (config.headGestures) {
@@ -621,9 +623,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         val leAvailableForAudio =
                             bleManager.getMostRecentStatus()?.isLeftInEar == true || bleManager.getMostRecentStatus()?.isRightInEar == true
 //                        if ((CrossDevice.isAvailable && !isConnectedLocally && earDetectionNotification.status.contains(0x00)) || leAvailableForAudio) CoroutineScope(
-                        if (leAvailableForAudio) CoroutineScope(
-                            Dispatchers.IO
-                        ).launch {
+                        if (leAvailableForAudio) serviceScope.launch {
                             takeOver("call")
                         }
                     }
@@ -2332,6 +2332,14 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     private lateinit var connectionReceiver: BroadcastReceiver
     private var showIslandReceiver: BroadcastReceiver? = null
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private fun getMinBudBatteryLevel(): Int? {
+        val batteries = batteryNotification.getBattery()
+        val leftLevel = batteries.find { it.component == BatteryComponent.LEFT }?.level
+        val rightLevel = batteries.find { it.component == BatteryComponent.RIGHT }?.level
+        return listOfNotNull(leftLevel, rightLevel).minOrNull()
+    }
 
     private fun resToUri(resId: Int): Uri? {
         return try {
@@ -2632,17 +2640,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 )
                 otherDeviceTookOver = false
                 connectAudio(this, device)
-                showIsland(
-                    this,
-                    batteryNotification.getBattery()
-                        .find { it.component == BatteryComponent.LEFT }?.level!!.coerceAtMost(
-                            batteryNotification.getBattery()
-                                .find { it.component == BatteryComponent.RIGHT }?.level!!
-                        ),
-                    IslandType.CONNECTED
-                )
+                getMinBudBatteryLevel()?.let { level ->
+                    showIsland(this, level, IslandType.CONNECTED)
+                }
 
-                CoroutineScope(Dispatchers.IO).launch {
+                serviceScope.launch {
                     delay(500) // a2dp takes time, and so does taking control + AirPods pause it for no reason after connecting
                     if (takingOverFor == "music") {
                         Log.d(TAG, "Resuming music after taking control")
@@ -2743,15 +2745,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 //                isConnectedLocally = true
             }
         }
-        showIsland(
-            this,
-            batteryNotification.getBattery()
-                .find { it.component == BatteryComponent.LEFT }?.level!!.coerceAtMost(
-                    batteryNotification.getBattery()
-                        .find { it.component == BatteryComponent.RIGHT }?.level!!
-                ),
-            IslandType.TAKING_OVER
-        )
+        getMinBudBatteryLevel()?.let { level ->
+            showIsland(this, level, IslandType.TAKING_OVER)
+        }
 
 //        CrossDevice.isAvailable = false
     }
@@ -2775,8 +2771,18 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         try {
             runBlocking {
                 withTimeout(5000.milliseconds) {
+                    val watchdog = serviceScope.launch {
+                        delay(5000)
+                        if (!socket.isConnected) {
+                            try {
+                                socket.close()
+                            } catch (_: Exception) {
+                            }
+                        }
+                    }
                     try {
                         socket.connect()
+                        watchdog.cancel()
                         this@AirPodsService.device = device
                         val xposedRemotePref = XposedRemotePrefProvider.create()
                         val attSocket = if (xposedRemotePref.getBoolean("vendor_id_hook", false)) {
@@ -2832,7 +2838,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                 )
                             }
                         }
-                        sendBroadcast(Intent(AirPodsNotifications.AIRPODS_L2CAP_CONNECTED))
+                        sendBroadcast(Intent(AirPodsNotifications.AIRPODS_L2CAP_CONNECTED).apply {
+                            setPackage(packageName)
+                        })
                     } catch (e: Exception) {
 //                        sharedPreferences.edit { putBoolean("connection_successful", false) }
                         Log.d(
@@ -2968,15 +2976,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         BluetoothConnectionManager.aacpSocket?.close()
         MediaController.pausedWhileTakingOver = false
         Log.d(TAG, "Disconnected from AirPods, showing island.")
-        showIsland(
-            this,
-            batteryNotification.getBattery()
-                .find { it.component == BatteryComponent.LEFT }?.level!!.coerceAtMost(
-                    batteryNotification.getBattery()
-                        .find { it.component == BatteryComponent.RIGHT }?.level!!
-                ),
-            IslandType.MOVED_TO_REMOTE
-        )
+        getMinBudBatteryLevel()?.let { level ->
+            showIsland(this, level, IslandType.MOVED_TO_REMOTE)
+        }
         val bluetoothAdapter = getSystemService(BluetoothManager::class.java).adapter
         bluetoothAdapter.getProfileProxy(this, object : BluetoothProfile.ServiceListener {
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
@@ -3270,8 +3272,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             telephonyManager.unregisterTelephonyCallback(phoneStateListener)
             phoneStateListenerRegistered = false
         }
-//        isConnectedLocally = false
-//        CrossDevice.isAvailable = true
+        serviceScope.cancel()
+        gestureDetector?.stopDetection()
         super.onDestroy()
     }
 

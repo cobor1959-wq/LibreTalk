@@ -31,6 +31,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import me.kavishdevar.librepods.utils.BluetoothCryptography
+import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Cipher
 import javax.crypto.spec.SecretKeySpec
 import kotlin.collections.iterator
@@ -77,14 +78,14 @@ class BLEManager(private val context: Context) {
     private var mBluetoothLeScanner: BluetoothLeScanner? = null
     private var mScanCallback: ScanCallback? = null
     private var airPodsStatusListener: AirPodsStatusListener? = null
-    private val deviceStatusMap = mutableMapOf<String, AirPodsStatus>()
-    private val verifiedAddresses = mutableSetOf<String>()
+    private val deviceStatusMap = ConcurrentHashMap<String, AirPodsStatus>()
+    private val verifiedAddresses: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val sharedPreferences: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private var currentGlobalLidState: Boolean? = null
     private var lastBroadcastTime: Long = 0
-    private val processedAddresses = mutableSetOf<String>()
+    private val processedAddresses: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    private val lastValidCaseBatteryMap = mutableMapOf<String, Int>()
+    private val lastValidCaseBatteryMap = ConcurrentHashMap<String, Int>()
     private val modelNames = mapOf(
         0x0E20 to "AirPods Pro",
         0x1420 to "AirPods Pro 2",

@@ -178,14 +178,14 @@ class IslandWindow(private val context: Context) {
         val batteryProgressBar = islandView.findViewById<ProgressBar>(R.id.island_battery_progress)
 
         val displayBatteryLevel = if (batteryList != null) {
-            val leftBattery = batteryList.find { it.component == BatteryComponent.LEFT }
-            val rightBattery = batteryList.find { it.component == BatteryComponent.RIGHT }
+            val leftLevel = batteryList.find { it.component == BatteryComponent.LEFT }?.level
+            val rightLevel = batteryList.find { it.component == BatteryComponent.RIGHT }?.level
 
             when {
-                (leftBattery?.level ?: 0) > 0 && (rightBattery?.level ?: 0) > 0 ->
-                    minOf(leftBattery!!.level, rightBattery!!.level)
-                (leftBattery?.level ?: 0) > 0 -> leftBattery!!.level
-                (rightBattery?.level ?: 0) > 0 -> rightBattery!!.level
+                leftLevel != null && leftLevel > 0 && rightLevel != null && rightLevel > 0 ->
+                    minOf(leftLevel, rightLevel)
+                leftLevel != null && leftLevel > 0 -> leftLevel
+                rightLevel != null && rightLevel > 0 -> rightLevel
                 batteryPercentage > 0 -> batteryPercentage
                 else -> null
             }
@@ -451,15 +451,15 @@ class IslandWindow(private val context: Context) {
                 background.cornerRadius = cornerRadius
             }
 
-            if (params != null) {
-                params!!.height = screenHeight
+            params?.let { layoutParams ->
+                layoutParams.height = screenHeight
 
                 val containerParams = containerView.layoutParams
                 containerParams.height = screenHeight
                 containerView.layoutParams = containerParams
 
                 try {
-                    windowManager.updateViewLayout(containerView, params)
+                    windowManager.updateViewLayout(containerView, layoutParams)
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -490,10 +490,10 @@ class IslandWindow(private val context: Context) {
 
         resetStretchEffects()
 
-        if (params != null) {
-            params!!.height = WindowManager.LayoutParams.WRAP_CONTENT
+        params?.let { layoutParams ->
+            layoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT
             try {
-                windowManager.updateViewLayout(containerView, params)
+                windowManager.updateViewLayout(containerView, layoutParams)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -571,10 +571,10 @@ class IslandWindow(private val context: Context) {
         val velocityFactor = (1800f / (abs(velocity) + 1800f)).coerceIn(0.5f, 1.5f)
         val expandDuration = (baseDuration * velocityFactor).toLong().coerceIn(300L, 700L)
 
-        if (params != null) {
-            params!!.height = screenHeight
+        params?.let { layoutParams ->
+            layoutParams.height = screenHeight
             try {
-                windowManager.updateViewLayout(containerView, params)
+                windowManager.updateViewLayout(containerView, layoutParams)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
