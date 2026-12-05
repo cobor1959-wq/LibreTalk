@@ -348,7 +348,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
 
     public ArrayList<MozillaLanguageDownloadInfo> getMozillaLanguagesDownloadInfo(final boolean recycleResult){
         String downloadFolder = getFilesDir().getAbsolutePath()+"/Translation/Mozilla/";
-        String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        String baseUrl = "https://github.com/cobor1959-wq/LibreTalk/releases/download/models-v1/";
         ArrayList<MozillaLanguageDownloadInfo> languageDownloadInfos = new ArrayList<>();
         for(Translator.MozillaLanguageInfo langInfo : getMozillaLanguagesInfo(recycleResult)){
             String fileName = "Mozilla_"+langInfo.lang.getLanguage()+".zip";
@@ -380,7 +380,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
 
     public DownloadGroupInfo getHyMtDownloadInfo(){
         String downloadFolder = getFilesDir().getAbsolutePath();
-        String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        String baseUrl = "https://github.com/cobor1959-wq/LibreTalk/releases/download/models-v1/";
         return new DownloadGroupInfo(new DownloadInfo[]{
                 new DownloadInfo(
                         "HY-MT.zip",
@@ -394,7 +394,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
 
     public DownloadGroupInfo getMadladDownloadInfo(){
         String downloadFolder = getFilesDir().getAbsolutePath();
-        String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        String baseUrl = "https://github.com/cobor1959-wq/LibreTalk/releases/download/models-v1/";
         return new DownloadGroupInfo(new DownloadInfo[]{
                 new DownloadInfo(
                         "Madlad.zip",
@@ -409,7 +409,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
 
     public DownloadGroupInfo getTatoebaDownloadInfo(){
         String downloadFolder = getFilesDir().getAbsolutePath();
-        String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        String baseUrl = "https://github.com/cobor1959-wq/LibreTalk/releases/download/models-v1/";
         return new DownloadGroupInfo(new DownloadInfo[]{
                 new DownloadInfo(
                         "Tatoeba.zip",
@@ -424,7 +424,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
 
     public DownloadGroupInfo getNllbDownloadInfo(){
         String downloadFolder = getFilesDir().getAbsolutePath();
-        String baseUrl = "https://github.com/niedev/RTranslator/releases/download/2.0.0/";
+        String baseUrl = "https://github.com/cobor1959-wq/LibreTalk/releases/download/models-v1/";
         return new DownloadGroupInfo(new DownloadInfo[]{
                 new DownloadInfo(
                         "NLLB_cache_initializer.onnx",
@@ -463,8 +463,8 @@ public class Global extends Application implements DefaultLifecycleObserver {
 
     public DownloadGroupInfo getInitialDownloadInfo(){
         String downloadFolder = getFilesDir().getAbsolutePath();
-        String baseUrl = "https://github.com/niedev/RTranslator/releases/download/2.0.0/";
-        String baseUrlAlt = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        String baseUrl = "https://github.com/cobor1959-wq/LibreTalk/releases/download/models-v1/";
+        String baseUrlAlt = "https://github.com/cobor1959-wq/LibreTalk/releases/download/models-v1/";
         return new DownloadGroupInfo(new DownloadInfo[]{
                 /*new DownloadInfo(
                         "NLLB_cache_initializer.onnx",

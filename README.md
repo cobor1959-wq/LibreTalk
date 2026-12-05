@@ -13,6 +13,7 @@
 ## Repository & Support
 
 - **Source & Issues:** https://github.com/cobor1959-wq/LibreTalk
+- **Self-Hosted Offline AI Models:** [MODELS.md](MODELS.md) / https://github.com/cobor1959-wq/LibreTalk/releases/tag/models-v1
 
 ## License & Attribution
 
