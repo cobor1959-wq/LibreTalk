@@ -192,13 +192,13 @@
     <string name="header_found_peers">found</string>
     <string name="header_connected_peers">connected</string>
 
-    <string name="description_discovery">This screen will search and make us visible to other devices that use RTranslator
+    <string name="description_discovery">This screen will search and make us visible to other devices that use LibreTalk
         to be able to establish a connection with them and start the conversation</string>
     <string name="description_fragment_user_data">Your name will be displayed by all nearby devices, while your profile picture will only be shown on devices with which you have already had conversations</string>
-    <string name="description_fragment_download">Now RTranslator will download the neural network models necessary for translation and speech recognition, once finished you can start using the app (even offline).</string>
-    <string name="description_conversation">The Conversation mode is the main feature of RTranslator, it allows you to translate a conversation between several people in real time, for a better experience it is recommended to connect bluetooth headphones to the phone,
+    <string name="description_fragment_download">Now LibreTalk will download the neural network models necessary for translation and speech recognition, once finished you can start using the app (even offline).</string>
+    <string name="description_conversation">The Conversation mode is the main feature of LibreTalk, it allows you to translate a conversation between several people in real time, for a better experience it is recommended to connect bluetooth headphones to the phone,
         furthermore the application will continue to work also in background and with the phone on standby (however, some phones may have performance issues when the app runs in the background)</string>
-    <string name="description_walkie_talkie">WalkieTalkie mode is the secondary functionality of RTranslator, it does not allow real-time translation but is designed to work with just one phone,
+    <string name="description_walkie_talkie">WalkieTalkie mode is the secondary functionality of LibreTalk, it does not allow real-time translation but is designed to work with just one phone,
         it automatically detects and translates a speech in a language into another language, and the application will continue to work in background and with the phone on standby</string>
     <string name="description_notice">LibreTalk uses <a href="https://openai.com/index/whisper/">OpenAI\'s Whisper</a> for speech recognition and <a href="https://ai.meta.com/research/no-language-left-behind/">Meta\'s NLLB</a> for translations, these models require quite a bit of power and at least 6GB of RAM to run, so make sure you\'re using a modern smartphone to avoid slowdowns or crashes. For more info on LibreTalk visit the GitHub project of the app <a href="https://github.com/cobor1959-wq/LibreTalk">here</a></string>
     <string name="description_download">Downloading %1$s</string>
@@ -207,9 +207,9 @@
     <string name="description_integrity_check">Checking integrity of %1$s</string>
     <string name="description_tts">To speak, LibreTalk uses the system\'s default TTS engine, the recommended TTS is the <a href="https://play.google.com/store/apps/details?id=com.google.android.tts">Google TTS</a>, but you can choose the one you prefer, to select it, click on the button below</string>
     <string name="description_permission_notification">Notifications will be used only to improve background operations like the downloads or other background tasks. This app will never send notifications.</string>
-    <string name="description_permission_pairing">To use Conversation mode, allow RTranslator to use Bluetooth.</string>
-    <string name="description_permission_walkietalkie">To use WalkieTalkie mode, allow RTranslator to access your microphone.</string>
-    <string name="description_permission_conversation">To translate your voice in Conversation mode, allow RTranslator to access your microphone. If you don\'t grant this permission, the mode will still work, but you will only be able to send text messages or receive and play translations.</string>
+    <string name="description_permission_pairing">To use Conversation mode, allow LibreTalk to use Bluetooth.</string>
+    <string name="description_permission_walkietalkie">To use WalkieTalkie mode, allow LibreTalk to access your microphone.</string>
+    <string name="description_permission_conversation">To translate your voice in Conversation mode, allow LibreTalk to access your microphone. If you don\'t grant this permission, the mode will still work, but you will only be able to send text messages or receive and play translations.</string>
     <string name="description_model_mozilla">Mono language lightweight models created by Mozilla; they have a similar quality to 2024\'s Google Translate. \n\nModel: Mozilla 16-60M fp32</string>
     <string name="description_model_hy">Middleweight model created by Tencent; it has the best quality, better than Google Translate, comparable to Deepseek v3 and Gemini 3.0. \n\nModel: HY-MT-1.5 1.8B int8</string>
     <string name="description_model_madlad">Heavy model created by Google; it has a quality in-between the Mozilla and HY-MT models but supports 400 languages. \n\nModel: Madlad 3B int4</string>

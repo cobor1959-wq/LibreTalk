@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- LibreTalk bilingual speech bubbles + live voice wave mark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29,30h34c4.4,0 8,3.6 8,8v16c0,4.4 -3.6,8 -8,8H43l-10,8v-8h-4c-4.4,0 -8,-3.6 -8,-8V38C21,33.6 24.6,30 29,30z" />
+    <!-- Voice waveform bars inside top bubble -->
+    <path
+        android:fillColor="#1A237E"
+        android:pathData="M34,43h3v6h-3zM40,39h3v14h-3zM46,36h3v20h-3zM52,40h3v12h-3zM58,43h3v6h-3z" />
+    <!-- Secondary overlapping speech bubble in bright cyan-teal -->
+    <path
+        android:fillColor="#4DD0E1"
+        android:pathData="M47,50h32c4.4,0 8,3.6 8,8v13c0,4.4 -3.6,8 -8,8h-4v8l-10,-8H47c-4.4,0 -8,-3.6 -8,-8V58C39,53.6 42.6,50 47,50z" />
+    <!-- Translated lines inside bottom bubble -->
+    <path
+        android:fillColor="#0A192F"
+        android:pathData="M49,61h24v3H49zM49,68h16v3H49z" />
+</vector>
