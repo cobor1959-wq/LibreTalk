@@ -87,6 +87,7 @@ public class TranslationFragment extends Fragment {
     private TextView title;
     private AppCompatImageButton settingsButton;
     private AppCompatImageButton settingsButtonReduced;
+    private AppCompatImageButton callTranslatorButton;
     private AppCompatImageButton backButton;
     private FloatingActionButton copyInputButton;
     private FloatingActionButton copyOutputButton;
@@ -166,6 +167,7 @@ public class TranslationFragment extends Fragment {
         title = view.findViewById(R.id.title2);
         settingsButton = view.findViewById(R.id.settingsButton);
         settingsButtonReduced = view.findViewById(R.id.settingsButton2);
+        callTranslatorButton = view.findViewById(R.id.callTranslatorButton);
         backButton = view.findViewById(R.id.backButton);
         copyInputButton = view.findViewById(R.id.copyButtonInput);
         copyOutputButton = view.findViewById(R.id.copyButtonOutput);
@@ -292,6 +294,37 @@ public class TranslationFragment extends Fragment {
                 }
             }
         });
+        if (callTranslatorButton != null) {
+            callTranslatorButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (!android.provider.Settings.canDrawOverlays(activity)) {
+                        android.widget.Toast.makeText(
+                                activity,
+                                "Allow 'Display over other apps' for LibreTalk Call Translator",
+                                android.widget.Toast.LENGTH_LONG
+                        ).show();
+                        Intent overlayIntent = new Intent(
+                                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:" + activity.getPackageName())
+                        );
+                        startActivity(overlayIntent);
+                        return;
+                    }
+                    if (!nie.translator.rtranslator.tools.Tools.hasPermissions(activity, Global.REQUIRED_PERMISSIONS_VOICE)) {
+                        requestPermissions(Global.REQUIRED_PERMISSIONS_VOICE, 4201);
+                        return;
+                    }
+                    Intent svc = new Intent(activity, nie.translator.rtranslator.call_translator.CallTranslatorOverlayService.class);
+                    svc.setAction(nie.translator.rtranslator.call_translator.CallTranslatorOverlayService.ACTION_SHOW_EXPANDED);
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        activity.startForegroundService(svc);
+                    } else {
+                        activity.startService(svc);
+                    }
+                }
+            });
+        }
         settingsButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

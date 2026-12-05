@@ -60,6 +60,19 @@
             app:layout_constraintVertical_bias="0.50" />
 
         <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/callTranslatorButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="@android:color/transparent"
+            android:tint="?attr/colorPrimaryStrong"
+            android:contentDescription="Call Translator"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/settingsButton"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_call_translate" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/settingsButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
